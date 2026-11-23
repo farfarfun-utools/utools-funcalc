@@ -126,10 +126,23 @@ export function validName(name: string): boolean {
     && ![...FUNCTIONS, ...constants, 'constructor', 'prototype', 'ans'].includes(name)
 }
 
+const fullwidthSymbols: Record<string, string> = {
+  '×': '*',
+  '÷': '/',
+  '−': '-',
+  '－': '-',
+  '（': '(',
+  '）': ')',
+  '＋': '+',
+  '＝': '=',
+  '，': ',',
+  '；': ';',
+}
+
 function parse(expression: string): MathNode {
   if (!expression.trim()) throw new Error('先输入一个表达式')
   if (expression.length > 500) throw new Error('表达式最多 500 个字符，请拆成几步计算')
-  const normalized = expression.replace(/[×÷−（）]/g, character => ({ '×': '*', '÷': '/', '−': '-', '（': '(', '）': ')' })[character]!)
+  const normalized = expression.replace(/[×÷−－（）＋＝，；]/g, character => fullwidthSymbols[character] ?? character)
   const root = math.parse(normalized)
   let count = 0
   root.traverse(node => {
@@ -236,6 +249,7 @@ export function errorText(error: unknown): string {
   if (text.includes('Undefined symbol')) return text.replace('Undefined symbol', '未定义变量')
   if (/dimension|Dimension/.test(text)) return '矩阵尺寸不匹配，请检查行数、列数和运算方式'
   if (/singular|determinant is zero/i.test(text)) return '这个矩阵不可逆，行列式为 0'
+  if (/Too (few|many) arguments/i.test(text)) return '函数参数数量不正确，请检查表达式'
   if (/Unexpected|expected|Value expected/.test(text)) return `表达式格式有误：${text}`
   return text
 }

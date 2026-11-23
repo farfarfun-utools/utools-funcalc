@@ -185,6 +185,12 @@ function shortcut(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     search.value?.focus()
+  } else if (event.key === 'Escape') {
+    if (help.value && !clearDialog.value?.open) {
+      help.value = false
+    } else if (document.activeElement === search.value && query.value) {
+      query.value = ''
+    }
   }
 }
 
