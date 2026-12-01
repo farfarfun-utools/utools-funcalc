@@ -1,4 +1,4 @@
-<p align="center"><img src="utools/logo.png" width="88" alt="算有所得"></p>
+<p align="center"><img src="https://farfarfun.com/brand/png/icon/funcalc-256.png" width="88" alt="算有所得"></p>
 
 # 算有所得 · FunCalc
 
