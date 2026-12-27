@@ -10,14 +10,18 @@
 
 ## 界面预览
 
-以下截图来自采用统一品牌图标后通过的 [GitHub Actions 真实浏览器测试](https://github.com/farfarfun-utools/utools-funcalc/actions/runs/40375650527)。
+以下截图来自 [GitHub Actions 的 Chrome 浏览器测试](https://github.com/farfarfun-utools/utools-funcalc/actions/runs/52133888638/job/161206878658)。
 
 ![浅色模式：矩阵计算、公式预览与变量侧栏](docs/screenshots/light.png)
 
 <details>
-<summary>查看深色模式</summary>
+<summary>查看深色模式、存档预览和历史试算</summary>
 
-![深色模式：变量计算与历史结果](docs/screenshots/dark.png)
+![深色模式下的变量计算与历史结果](docs/screenshots/dark.png)
+
+![合并存档时核对变量冲突](docs/screenshots/archive-preview.png)
+
+![窄窗比较当时输入和当前输入的试算结果](docs/screenshots/trial-mobile.png)
 
 </details>
 
