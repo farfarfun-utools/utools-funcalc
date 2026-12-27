@@ -212,11 +212,17 @@ function validExponent(value: Value, allowCollection: boolean): boolean {
   return true
 }
 
-export function calculate(expression: string, variables: Variables): { value: Value; variables: Variables } {
+export function calculate(expression: string, variables: Variables): { value: Value; variables: Variables; inputs: Variables } {
   const root = parse(expression)
   const scope = new Map(Object.entries(variables).map(([name, value]) => [name, decode(value)]))
+  const inputs: Variables = {}
   const powers: OperatorNode[] = []
-  root.traverse(node => {
+  const source = root.type === 'AssignmentNode' ? (root as AssignmentNode).value : root
+  source.traverse(node => {
+    if (node.type === 'SymbolNode') {
+      const name = (node as SymbolNode).name
+      if (Object.hasOwn(variables, name)) inputs[name] = variables[name]
+    }
     if (node.type === 'OperatorNode' && ['^', '.^'].includes((node as OperatorNode).op)) powers.push(node as OperatorNode)
   })
   for (const power of powers.reverse()) {
@@ -233,7 +239,7 @@ export function calculate(expression: string, variables: Variables): { value: Va
     if (!Object.hasOwn(variables, name) && Object.keys(variables).filter(key => key !== 'ans').length >= 64) throw new Error('最多保留 64 个变量，请先删除不再使用的变量')
     next[name] = value
   }
-  return { value, variables: next }
+  return { value, variables: next, inputs }
 }
 
 export function calculateForAgent(expression: unknown) {

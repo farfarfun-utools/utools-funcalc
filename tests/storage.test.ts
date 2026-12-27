@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { calculate } from '../src/lib/math'
-import { emptyNotebook, openNotebook, readNotebook, saveNotebook, type Notebook } from '../src/lib/storage'
+import { emptyNotebook, mergeArchive, previewArchive, uniqueEntries, openNotebook, readNotebook, saveNotebook, type Notebook } from '../src/lib/storage'
 
 let db: IDBDatabase
 beforeEach(async () => {
@@ -80,4 +80,52 @@ test('onversionchange 关闭连接并通知上层重开恢复读写', async () =
   expect(onClose).toHaveBeenCalledTimes(1)
   db = await openNotebook(onClose)
   expect(await readNotebook(db)).toEqual(first)
+})
+
+test('旧存档只读预览、按项选择冲突与重复合并，不执行表达式，不沿用存档修订号或记录 ID', async () => {
+  const saved = await saveNotebook(db, append(emptyNotebook(), 'price = 150'))
+  const incoming = {
+    version: 1, revision: 80, variables: { price: '128', ans: '130', count: '2' },
+    entries: [...saved.entries, { id: saved.entries[0].id, expression: '1 / 0', value: '130', createdAt: 3 }],
+  }
+  const plan = previewArchive(JSON.stringify(incoming), saved)
+  expect(plan).toMatchObject({ total: 2, added: 1, fresh: ['count'], conflicts: ['price', 'ans'] })
+  expect(await readNotebook(db)).toEqual(saved)
+  expect(mergeArchive(plan, ['price']).variables).toEqual({ price: '128', ans: '150' })
+  const next = mergeArchive(plan, plan.fresh)
+  expect(next.variables).toEqual({ price: '150', ans: '150', count: '2' })
+  expect(next.entries[1].id).not.toBe(saved.entries[0].id)
+  expect(next.entries[1].inputs).toBeUndefined()
+  expect(next.entries[1].value).toBe('130')
+  expect((await saveNotebook(db, next)).revision).toBe(2)
+  await expect(saveNotebook(db, mergeArchive(plan, ['ans']))).rejects.toThrow('另一个窗口')
+  const current = await readNotebook(db)
+  expect(current.variables).toEqual(next.variables)
+  expect(previewArchive(JSON.stringify(incoming), current).added).toBe(0)
+})
+
+test('损坏 JSON、无效快照与不规则矩阵不得开始写入，合并变量不超过容量', async () => {
+  const state = append(emptyNotebook(), 'x = 1')
+  const entry = state.entries[0]
+  for (const bad of [
+    null, { version: 2 }, { ...state, variables: { x: [['1'], ['2', '3']] } },
+    { ...state, entries: [{ ...entry, inputs: { fake: [null] } }] },
+    { ...state, entries: [{ ...entry, value: [['1'], []] }] },
+    { ...state, variables: { constructor: '1' } },
+    { ...state, entries: [{ ...entry, expression: 'x'.repeat(501) }] },
+  ]) expect(() => previewArchive(JSON.stringify(bad), state)).toThrow()
+  expect(() => previewArchive('{', state)).toThrow('JSON')
+  const variables = Object.fromEntries(Array.from({ length: 64 }, (_, i) => [`v${i}`, '1']))
+  const plan = previewArchive(JSON.stringify({ ...state, variables }), state)
+  expect(() => mergeArchive(plan, plan.fresh)).toThrow('64')
+  expect(mergeArchive(plan, []).variables).toEqual(state.variables)
+  expect(await readNotebook(db)).toEqual(emptyNotebook())
+})
+
+test('相同结果但输入不同的记录都能追溯，输入顺序不影响去重', () => {
+  const entry = append(emptyNotebook(), '1').entries[0]
+  const first = { ...entry, inputs: { x: '3', y: '4' } }
+  const second = { ...entry, inputs: { y: '4', x: '3' } }
+  const third = { ...entry, inputs: { x: '4', y: '3' } }
+  expect(uniqueEntries([first, second, third, entry])).toEqual([first, third, entry])
 })
