@@ -2,8 +2,8 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   color-scheme: light;
   --bg: #f6f7fa; --panel: #eef1f6; --surface: #ffffff; --hover: #edf1f8;
-  --text: #1b2434; --muted: #667388; --border: #e2e6ef; --accent: #315be0;
-  --accent-hover: #244bc7; --accent-soft: #eef3ff; --accent-border: #c5d6fc; --accent-ring: rgb(49 91 224 / 15%);
+  --text: #1b2434; --muted: #515f75; --border: #e2e6ef; --accent: #315be0;
+  --on-accent: #fff; --accent-hover: #244bc7; --accent-soft: #eef3ff; --accent-border: #c5d6fc; --accent-ring: rgb(49 91 224 / 15%);
   --danger: #cc3340; --danger-soft: #fff0f1;
   --card-shadow: 0 1px 2px rgb(15 23 42 / 4%);
   --composer-shadow: 0 2px 8px -2px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%);
@@ -15,7 +15,7 @@
   color-scheme: dark;
   --bg: #13161c; --panel: #0f1217; --surface: #1b2029; --hover: #252c38;
   --text: #e6ecf5; --muted: #93a0b5; --border: #2a3240; --accent: #7c9dff;
-  --accent-hover: #6489fb; --accent-soft: rgb(124 157 255 / 11%); --accent-border: rgb(124 157 255 / 32%); --accent-ring: rgb(124 157 255 / 18%);
+  --on-accent: #0c1733; --accent-hover: #6489fb; --accent-soft: rgb(124 157 255 / 11%); --accent-border: rgb(124 157 255 / 32%); --accent-ring: rgb(124 157 255 / 18%);
   --danger: #ff8f99; --danger-soft: rgb(255 143 153 / 12%);
   --card-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 3px rgb(0 0 0 / 28%);
   --composer-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 4px 14px -4px rgb(0 0 0 / 42%);
@@ -27,7 +27,7 @@
     color-scheme: dark;
     --bg: #13161c; --panel: #0f1217; --surface: #1b2029; --hover: #252c38;
     --text: #e6ecf5; --muted: #93a0b5; --border: #2a3240; --accent: #7c9dff;
-    --accent-hover: #6489fb; --accent-soft: rgb(124 157 255 / 11%); --accent-border: rgb(124 157 255 / 32%); --accent-ring: rgb(124 157 255 / 18%);
+    --on-accent: #0c1733; --accent-hover: #6489fb; --accent-soft: rgb(124 157 255 / 11%); --accent-border: rgb(124 157 255 / 32%); --accent-ring: rgb(124 157 255 / 18%);
     --danger: #ff8f99; --danger-soft: rgb(255 143 153 / 12%);
     --card-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 3px rgb(0 0 0 / 28%);
     --composer-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 4px 14px -4px rgb(0 0 0 / 42%);
@@ -89,7 +89,7 @@ h1, h2, p { margin: 0; }
 textarea { border: 0; padding: 0; resize: none; min-height: 38px; max-height: 120px; width: 100%; min-width: 0; font-size: 16px; line-height: 1.45; background: transparent; }
 textarea::placeholder { color: var(--muted); font-family: inherit; font-size: 13px; }
 textarea:focus-visible { outline: none; }
-.calculate { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 12px; border-radius: 8px; color: #fff; background: var(--accent); font-size: 12.5px; font-weight: 500; }
+.calculate { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 12px; border-radius: 8px; color: var(--on-accent); background: var(--accent); font-size: 12.5px; font-weight: 500; }
 .calculate:hover:not(:disabled) { background: var(--accent-hover); }
 .calculate span { opacity: .75; }
 .input-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; margin-top: 4px; }
@@ -146,7 +146,7 @@ textarea:focus-visible { outline: none; }
 .entry-result { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 16.5px; }
 .equals { color: var(--muted); font-size: 13.5px; }
 .entry-actions { display: flex; align-items: center; gap: 3px; color: var(--muted); white-space: nowrap; }
-.entry-actions button { min-height: 24px; font-size: 11px; padding: 2px 7px; border-radius: 999px; opacity: .68; }
+.entry-actions button { min-height: 24px; font-size: 11px; padding: 2px 7px; border-radius: 999px; opacity: 1; }
 .history-card:hover .entry-actions button,
 .history-card:focus-within .entry-actions button { opacity: 1; color: var(--text); }
 .entry-actions button:hover { background: var(--hover); color: var(--accent); }
@@ -191,3 +191,25 @@ textarea:focus-visible { outline: none; }
 @media (min-width: 1100px) { .workspace { grid-template-columns: minmax(0, 1fr) 260px; } .main-pane { padding-inline: 36px; } }
 @media (max-width: 640px) { .workspace { display: block; overflow-y: auto; } .variables-pane { border-left: 0; border-top: 1px solid var(--border); padding: 16px 16px 24px; overflow: visible; } .main-pane { padding: 12px 14px 18px; overflow: visible; } .composer { position: static; margin-top: 0; padding-top: 0; } .app-header { padding: 8px 14px; } .local-badge { display: none; } .header-actions { gap: 4px; } .brand-caption { display: none; } .examples { grid-template-columns: 1fr; } .examples button { gap: 6px; } .section-heading > span { font-size: 10px; } .input-hint { flex-wrap: wrap; } .value-kind { display: none; } .entry-actions button { padding: 2px 5px; font-size: 10.5px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+.recalled { max-height: 125px; overflow: auto; overflow-wrap: anywhere; padding: 6px 10px; margin-top: 4px; border-left: 3px solid var(--accent); border-radius: 5px; background: var(--accent-soft); font-size: 12px; line-height: 1.65; }
+.recall-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.recalled .dismiss { margin-left: auto; font-size: 16px; min-height: 22px; padding: 0 5px; }
+.recalled strong { color: var(--accent); }
+.recalled p { margin: 0; }
+.confirm-dialog { width: min(400px, calc(100vw - 24px)); max-width: none; max-height: 90vh; overflow: auto; overflow-wrap: anywhere; box-shadow: var(--composer-shadow); }
+.confirm-dialog [role=alert] { color: var(--danger); }
+.archive-dialog { width: min(480px, calc(100vw - 24px)); }
+.archive-options, .variable-options { display: grid; gap: 5px; overflow: auto; max-height: 38vh; margin-top: 10px; font-size: 12px; }
+.archive-options label, .variable-options button { display: flex; align-items: baseline; gap: 6px; padding: 7px 8px; text-align: left; background: var(--panel); border-radius: 6px; cursor: pointer; line-height: 1.55; }
+.archive-options label:hover, .variable-options button:hover { background: var(--hover); }
+.archive-options b, .variable-options b { color: var(--accent); }
+.archive-options input { accent-color: var(--accent); }
+.insert-variable { display: none; }
+@media (max-width: 640px) {
+  .insert-variable { display: inline-block; }
+  .input-hint { gap: 2px; }
+  .input-hint > span:last-child { margin-left: auto; }
+  .confirm-dialog { padding: 16px; }
+  .archive-options, .variable-options { max-height: 40vh; }
+}

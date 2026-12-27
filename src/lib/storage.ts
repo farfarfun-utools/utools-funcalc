@@ -5,6 +5,7 @@ export interface Entry {
   expression: string
   value: Value
   createdAt: number
+  inputs?: Variables
 }
 
 export interface Notebook {
@@ -27,13 +28,60 @@ function validValue(value: unknown): value is Value {
   return width > 0 && width <= 16 && value.every(row => Array.isArray(row) && row.length === width && row.every(number))
 }
 
+function validVariables(variables: unknown): variables is Variables {
+  return !!variables && typeof variables === 'object' && !Array.isArray(variables)
+    && Object.keys(variables).filter(name => name !== 'ans').length <= 64
+    && Object.entries(variables).every(([name, value]) => (name === 'ans' || validName(name)) && validValue(value))
+}
+
 function validNotebook(state: Notebook): boolean {
   return state.version === 1 && Number.isSafeInteger(state.revision) && state.revision >= 0
     && Array.isArray(state.entries) && state.entries.every(entry => entry && typeof entry.id === 'string'
-      && typeof entry.expression === 'string' && entry.expression.length <= 500
+      && typeof entry.expression === 'string' && entry.expression.trim().length > 0 && entry.expression.length <= 500
+      && (entry.inputs === undefined || validVariables(entry.inputs))
       && Number.isFinite(entry.createdAt) && entry.createdAt >= 0 && entry.createdAt <= 8640000000000000 && validValue(entry.value))
-    && !!state.variables && typeof state.variables === 'object' && !Array.isArray(state.variables)
-    && Object.entries(state.variables).every(([name, value]) => (name === 'ans' || validName(name)) && validValue(value))
+    && validVariables(state.variables)
+}
+
+export function uniqueEntries(entries: Entry[]): Entry[] {
+  const seen = new Set<string>()
+  return entries.filter(entry => {
+    const inputs = entry.inputs
+    const key = JSON.stringify([entry.expression, entry.value, inputs && Object.keys(inputs).sort().map(name => [name, inputs[name]])])
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+// 导入只读取数值和文本，不解析或执行历史表达式。
+export function previewArchive(text: string, current: Notebook) {
+  let archive: Notebook
+  try { archive = JSON.parse(text) } catch { throw new Error('无法读取 JSON，请选择 FunCalc 导出的存档') }
+  if (archive?.version !== 1) throw new Error('不支持此存档版本，目前支持版本 1')
+  if (!validNotebook(archive)) throw new Error('存档中的历史、变量或数值格式无效，未导入')
+  const incoming = archive.entries.map(({ expression, value, createdAt, inputs }) =>
+    ({ id: crypto.randomUUID(), expression, value, createdAt, inputs }))
+  const entries = uniqueEntries([...current.entries, ...incoming])
+  const added = entries.length - current.entries.length
+  const names = Object.keys(archive.variables)
+  const fresh = names.filter(name => !Object.hasOwn(current.variables, name))
+  const conflicts = names.filter(name => Object.hasOwn(current.variables, name)
+    && JSON.stringify(archive.variables[name]) !== JSON.stringify(current.variables[name]))
+  return {
+    version: archive.version, total: incoming.length, added, fresh, conflicts,
+    variables: archive.variables,
+    next: { ...current, entries: entries.sort((a, b) => b.createdAt - a.createdAt) },
+  }
+}
+
+export function mergeArchive(plan: ReturnType<typeof previewArchive>, selected: string[]): Notebook {
+  const variables = { ...plan.next.variables }
+  for (const name of selected) {
+    if (Object.hasOwn(plan.variables, name)) variables[name] = plan.variables[name]
+  }
+  if (!validVariables(variables)) throw new Error('合并后超过 64 个变量，请减少勾选或只导入历史')
+  return { ...plan.next, variables }
 }
 
 function errorDetail(cause: unknown): { name?: string; message?: string } | undefined {
@@ -95,7 +143,7 @@ export function readNotebook(db: IDBDatabase): Promise<Notebook> {
       if (settled) return
       settled = true
       const state = request.result as Notebook | undefined
-      if (state && !validNotebook(state)) {
+      if (state !== undefined && (!state || !validNotebook(state))) {
         reject(new Error('历史数据格式无法读取，已停止写入以保护原记录'))
       } else resolve(state ?? emptyNotebook())
     }

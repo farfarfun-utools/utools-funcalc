@@ -90,3 +90,14 @@ describe('矩阵与公式', () => {
     expect(expressionTex('sqrt(2)')).toContain('sqrt')
   })
 })
+
+test('只采集实际读取的名称，赋值左侧、常量与其他变量不进入快照', () => {
+  const vars = { price: '128', ans: '9', count: '2', unused: '77' }
+  expect(calculate('price = 150', vars).inputs).toEqual({})
+  const result = calculate('price = price + count + ans', vars)
+  expect(result.inputs).toEqual({ price: '128', count: '2', ans: '9' })
+  expect(vars.price).toBe('128')
+  expect(calculate('price = price + count + ans', result.inputs).value).toBe('139')
+  expect(calculate('sin(pi / 6)', vars).inputs).toEqual({})
+  expect(calculate('det(A)', { ...vars, A: [['1', '2'], ['3', '4']] }).inputs).toEqual({ A: [['1', '2'], ['3', '4']] })
+})
