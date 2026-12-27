@@ -167,7 +167,7 @@ test('按当时输入试算不改当前变量和 ans，窄屏直接插入变量'
   await dialog.getByText('保存试算记录').click()
   await expect(page.locator('.history-card').first().locator('.formula')).toHaveAttribute('aria-label', '130')
   await input.fill('')
-  await page.getByText('插入变量', { exact: true }).click()
+  await page.getByRole('button', { name: '插入变量', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: /price/ }).click()
   await expect(input).toHaveValue('price')
   await input.press('End')
